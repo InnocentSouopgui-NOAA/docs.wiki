@@ -1,0 +1,1 @@
+Documenting daily activities to keep a track
