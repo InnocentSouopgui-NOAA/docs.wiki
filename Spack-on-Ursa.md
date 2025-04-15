@@ -22,13 +22,7 @@ spack -C configs.$host compiler list
 spack -C configs.$host module lmod refresh
 ```
 
-# Installing the default environment, mainly for Ursa
-```shell
-spack -C configs.$host -e environments.$host/default-path concretize --force |& tee ${LOGDIR}/default-path.concretize
-spack -C configs.$host -e environments.$host/default-path install |& tee ${LOGDIR}/default-path.install
-```
-
-# The GNU stack
+# Installing the default stack, mainly for Ursa
 ```shell
 spack -C configs.$host -e environments.$host/default-path concretize --force |& tee ${LOGDIR}/default-path.concretize
 spack -C configs.$host -e environments.$host/default-path install |& tee ${LOGDIR}/default-path.install
@@ -103,6 +97,28 @@ spack -C configs.$host -e environments.$host/core-impi install |& tee ${LOGDIR}/
 ...
   ```
 </details>
+
+## Regenerate modules if needed
+```shell
+spack -C configs.$host module lmod refresh
+```
+
+
+# The Intel stack
+Now install the Intel-oneapi environment that installs intel-oneapi-MPI, and other dependent software such as HDF5, netCDf, etc.
+There are 2 separate environments, one for building codes with MPI and one with packages that don’t need MPI.
+
+## MPI dependent Intel Stack
+```shell
+spack -C configs.$host -e environments.$host/intel-impi-unify-true concretize --force |& tee ${LOGDIR}/intel-impi-unify-true.concretize
+spack -C configs.$host -e environments.$host/intel-impi-unify-true install |& tee ${LOGDIR}/intel-impi-unify-true.install
+```
+
+## MPI independent Intel Stack
+```shell
+spack -C configs.$host -e environments.$host/intel-unify-true concretize --force |& tee ${LOGDIR}/intel-unify-true.concretize
+spack -C configs.$host -e environments.$host/intel-unify-true install |& tee ${LOGDIR}/intel-unify-true.install
+```
 
 <details>
   <summary>Click to expand</summary>
