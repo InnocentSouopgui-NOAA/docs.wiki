@@ -1,0 +1,117 @@
+
+On Ursa for testing:
+
+```shell
+cd /home/$USER/SPACK_SRC/spack-rdhpcs
+source setup-spack.sh
+export INSTALL_TREE_ROOT=$HOME/SPACK_SRC/apps/spack-2024-11
+host=rocky9
+# Set YYYY_MM and LOGDIR for convenience
+YYYY_MM=2024_11
+LOGDIR=logs-${YYYY_MM}
+mkdir -p ${LOGDIR}
+```
+
+```shell
+spack -C configs.$host spec    nvhpc@24.11 +mpi                                  |& tee ${LOGDIR}/spack-spec-nvhpc@24.11+mpi.out-rr
+spack -C configs.$host install nvhpc@24.11 +mpi                                  |& tee ${LOGDIR}/spack-install-nvhpc@24.11+mpi.out-rr
+spack -C configs.$host module lmod refresh
+spack -C configs.$host compiler list
+spack compiler add `spack -C configs.$host location -i nvhpc@24.11`/Linux_x86_64/24.11/compilers/bin
+spack -C configs.$host compiler list
+spack -C configs.$host module lmod refresh
+```
+
+# Installing the default environment, mainly for Ursa
+```shell
+spack -C configs.$host -e environments.$host/default-path concretize --force |& tee ${LOGDIR}/default-path.concretize
+spack -C configs.$host -e environments.$host/default-path install |& tee ${LOGDIR}/default-path.install
+```
+
+# The GNU stack
+```shell
+spack -C configs.$host -e environments.$host/default-path concretize --force |& tee ${LOGDIR}/default-path.concretize
+spack -C configs.$host -e environments.$host/default-path install |& tee ${LOGDIR}/default-path.install
+```
+
+<details>
+  <summary>Click to expand sample result of the command</summary>  
+
+  ```shell
+[+] /usr (external glibc-2.34-dtaqd4e3lpequ6yh2mkvp6e7qxjmc372)
+[+] /usr (external gmake-4.3-yw6mtlyloy4i3spnflnmzbwwv2zxduwn)
+[+] /usr (external gettext-0.21-ftwz55ly6zuqufte5tm2tvh65qhhyqkd)
+[+] /usr (external autoconf-2.69-4jhfpid7sewdtroigjo356arggn3ec4z)
+[+] /usr (external automake-1.16.2-op32psvqsfmldedm7bf2pxsaxqxtm2wp)
+[+] /usr (external libtool-2.4.6-5oh7bnfxk2dwidmh3vnn5y5ymgleolju)
+[+] /usr (external m4-1.4.19-7nnnexkwyr5bpdwrg4tsxm6puekuk6ny)
+[+] /usr (external pkgconf-1.7.3-srxwhdfq3gwbx4yb2oraftarhutmejv3)
+[+] /usr (external curl-7.76.1-ml2p25sdyk3rt5hgnh33j6z27kxbumaj)
+[+] <INSTALL_TREE_ROOT>/linux-rocky9-x86_64/gcc-11.4.1/gcc-runtime-11.4.1-no4eyiljkowmceoc5hrl7gsnluvma3vh
+==> Installing nasm-2.15.05-6u6pfck37pxlsaj3qlf7qbcp2did7ykm [11/25]
+==> No binary for nasm-2.15.05-6u6pfck37pxlsaj3qlf7qbcp2did7ykm found: installing from source
+==> Fetching https://mirror.spack.io/_source-cache/archive/91/9182a118244b058651c576baa9d0366ee05983c4d4ae1d9ddd3236a9f2304997.tar.gz
+==> Ran patch() for nasm
+==> nasm: Executing phase: 'autoreconf'
+==> nasm: Executing phase: 'configure'
+==> nasm: Executing phase: 'build'
+==> nasm: Executing phase: 'install'
+...
+  ```
+</details>
+
+# The GNU stack
+```shell
+spack -C configs.$host -e environments.$host/core-impi concretize --force |& tee ${LOGDIR}/core-impi.concretize
+spack -C configs.$host -e environments.$host/core-impi install |& tee ${LOGDIR}/core-impi.install
+```
+
+
+<details>
+  <summary>Click to expand sample result of the install command</summary>  
+
+  ```shell
+[+] /usr (external glibc-2.34-dtaqd4e3lpequ6yh2mkvp6e7qxjmc372)
+[+] /usr (external gmake-4.3-yw6mtlyloy4i3spnflnmzbwwv2zxduwn)
+[+] /usr (external curl-7.76.1-5zy7mf7c4gng7ow33r57lcobnb3usgz6)
+[+] /usr (external bison-3.7.4-j5nvcbuu7ich4wynjc2aefb6ogjkkqwv)
+[+] /usr (external flex-2.6.4-aalt5wan7ac5a2ayvy6hvkmnfzu63bge)
+[+] /usr (external python-3.9.18-tfysoqr4fn3mqhwyz6wgupqvhxwuhpdc)
+[+] /usr (external diffutils-3.7-juyg7nmwvvswemq2txawj6qhw72lgxdo)
+[+] /usr (external openssl-3.0.7-oozuxhqwkxatfaobuu6zia2xtpukqzbx)
+[+] /usr (external perl-5.32.1-vvmdu7bt5cqpcjrnowflgav522guhflp)
+[+] /usr (external autoconf-2.69-4jhfpid7sewdtroigjo356arggn3ec4z)
+[+] /usr (external automake-1.16.2-op32psvqsfmldedm7bf2pxsaxqxtm2wp)
+[+] /usr (external pkgconf-1.7.3-srxwhdfq3gwbx4yb2oraftarhutmejv3)
+[+] /usr (external gettext-0.21-ftwz55ly6zuqufte5tm2tvh65qhhyqkd)
+[+] /usr (external m4-1.4.19-7nnnexkwyr5bpdwrg4tsxm6puekuk6ny)
+[+] /usr (external libtool-2.4.6-5oh7bnfxk2dwidmh3vnn5y5ymgleolju)
+[+] /usr (external findutils-4.8.0-243ghsijckzyxyt3mlshui4f362ruwi7)
+[+] /usr (external git-2.43.5-z7gbaxurwqhfkqzky5y5wj2zakfzcumm)
+[+] /usr (external sed-4.8-7zeoiqklejzazjhuypgimsktj4ovxhcu)
+[+] /usr (external curl-7.76.1-ml2p25sdyk3rt5hgnh33j6z27kxbumaj)
+[+] /usr (external coreutils-8.32-q5wkf5l3q6su3dt5b337q7iumm6utxkr)
+[+] /home/Innocent.Souopgui/SPACK_SRC/apps/spack-2024-11/linux-rocky9-x86_64/gcc-11.4.1/gcc-runtime-11.4.1-no4eyiljkowmceoc5hrl7gsnluvma3vh
+==> Installing which-2.21-4qyswdtlw4nb24ksq635vnjo7gh6h7ui [22/252]
+==> No binary for which-2.21-4qyswdtlw4nb24ksq635vnjo7gh6h7ui found: installing from source
+==> Fetching https://mirror.spack.io/_source-cache/archive/f4/f4a245b94124b377d8b49646bf421f9155d36aa7614b6ebf83705d3ffc76eaad.tar.gz
+==> No patches needed for which
+==> which: Executing phase: 'autoreconf'
+==> which: Executing phase: 'configure'
+==> which: Executing phase: 'build'
+==> which: Executing phase: 'install'
+...
+  ```
+</details>
+
+<details>
+  <summary>Click to expand</summary>
+  
+  ### This is the content inside the collapsible section
+  - You can add text
+  
+  ```python
+  print("Hello, World!")
+  ```
+
+</details>
