@@ -6,20 +6,26 @@ cd /home/$USER/SPACK_SRC/spack-rdhpcs
 source setup-spack.sh
 export INSTALL_TREE_ROOT=$HOME/SPACK_SRC/apps/spack-2024-11
 host=rocky9
+APPS_ROOT_DIR=/home/Innocent.Souopgui/SPACK_SRC/apps
 # Set YYYY_MM and LOGDIR for convenience
 YYYY_MM=2024_11
 LOGDIR=logs-${YYYY_MM}
 mkdir -p ${LOGDIR}
 ```
-
+# Installing NVIDIA nvhpc
 ```shell
-spack -C configs.$host spec    nvhpc@24.11 +mpi                                  |& tee ${LOGDIR}/spack-spec-nvhpc@24.11+mpi.out-rr
-spack -C configs.$host install nvhpc@24.11 +mpi                                  |& tee ${LOGDIR}/spack-install-nvhpc@24.11+mpi.out-rr
+spack -C configs.$host spec    nvhpc@24.11 +mpi  |& tee ${LOGDIR}/spack-spec-nvhpc@24.11+mpi.out-rr
+spack -C configs.$host install nvhpc@24.11 +mpi  |& tee ${LOGDIR}/spack-install-nvhpc@24.11+mpi.out-rr
 spack -C configs.$host module lmod refresh
 spack -C configs.$host compiler list
 spack compiler add `spack -C configs.$host location -i nvhpc@24.11`/Linux_x86_64/24.11/compilers/bin
 spack -C configs.$host compiler list
 spack -C configs.$host module lmod refresh
+```
+
+## Uninstall nvhpc
+```shell
+spack -C configs.$host uninstall -y  nvhpc
 ```
 
 # Installing the default stack, mainly for Ursa
@@ -85,7 +91,7 @@ spack -C configs.$host -e environments.$host/core-impi install |& tee ${LOGDIR}/
 [+] /usr (external sed-4.8-7zeoiqklejzazjhuypgimsktj4ovxhcu)
 [+] /usr (external curl-7.76.1-ml2p25sdyk3rt5hgnh33j6z27kxbumaj)
 [+] /usr (external coreutils-8.32-q5wkf5l3q6su3dt5b337q7iumm6utxkr)
-[+] /home/Innocent.Souopgui/SPACK_SRC/apps/spack-2024-11/linux-rocky9-x86_64/gcc-11.4.1/gcc-runtime-11.4.1-no4eyiljkowmceoc5hrl7gsnluvma3vh
+[+] <INSTALL_TREE_ROOT>/linux-rocky9-x86_64/gcc-11.4.1/gcc-runtime-11.4.1-no4eyiljkowmceoc5hrl7gsnluvma3vh
 ==> Installing which-2.21-4qyswdtlw4nb24ksq635vnjo7gh6h7ui [22/252]
 ==> No binary for which-2.21-4qyswdtlw4nb24ksq635vnjo7gh6h7ui found: installing from source
 ==> Fetching https://mirror.spack.io/_source-cache/archive/f4/f4a245b94124b377d8b49646bf421f9155d36aa7614b6ebf83705d3ffc76eaad.tar.gz
@@ -119,6 +125,47 @@ spack -C configs.$host -e environments.$host/intel-impi-unify-true install |& te
 spack -C configs.$host -e environments.$host/intel-unify-true concretize --force |& tee ${LOGDIR}/intel-unify-true.concretize
 spack -C configs.$host -e environments.$host/intel-unify-true install |& tee ${LOGDIR}/intel-unify-true.install
 ```
+
+
+# The NVIDIA (nvhpc) stack
+Now install the nvhpc environment that installs openmpi, and other dependent software such as HDF5, netCDf, etc.
+There are 2 separate environments, one for building codes with MPI and one with packages that don’t need MPI.
+
+building openmpi with nvhpc on x86_64 doesn't like the optimization, need to be dsabled
+```shell
+export CFLAGS="-Mstandard"
+export CXXFLAGS="-Mstandard"
+export FFLAGS="-Mstandard"
+```
+edited the `../spack-develop/etc/spack/linux/compilers.yaml` and added the flags for nvhpc
+
+## NVIDIA (nvhpc) dependent Intel Stack (didn't work)
+```shell
+spack -C configs.$host -e environments.$host/nvhpc-ompi-unify-true concretize --force |& tee ${LOGDIR}/nvhpc-ompi-unify-true.concretize
+spack -C configs.$host -e environments.$host/nvhpc-ompi-unify-true install |& tee ${LOGDIR}/nvhpc-ompi-unify-true.install
+```
+
+## Building openmpi manually
+```shell
+PATH=${NVHPC2411_ROOT}/compilers/bin:$PATH \
+  ../configure --prefix=/home/Innocent.Souopgui/SPACK_SRC/apps/others/openmpi-nvhpc-24.11 \
+  --enable-prte-prefix-by-default --with-pmix --with-hwloc --with-slurm \
+  --with-cuda=${NVHPC2411_ROOT}/cuda \
+  CC=nvc++ CXX=nvc++ FC=nvfortran CFLAGS=-fPIC CXXFLAGS=-fPIC FCFLAGS=-fPIC \
+  FCFLAGS="-Mstandard -fPIC" CFLAGS=-fPIC CXXFLAGS=-fPIC  | & tee configure.log
+```
+
+nvhpc comes with openmpi and cuda included
+nvhpc modulefile is providing wrong path to MPI lib <>Linux_x86_64/24.11/comm_libs/mpi/lib
+
+
+
+## NVIDIA (nvhpc) Stack with integrated MPI
+```shell
+spack -C configs.$host -e environments.$host/nvhpc-unify-true concretize --force |& tee ${LOGDIR}/nvhpc-unify-true.concretize
+spack -C configs.$host -e environments.$host/nvhpc-unify-true install |& tee ${LOGDIR}/nvhpc-unify-true.install
+```
+
 
 <details>
   <summary>Click to expand</summary>
