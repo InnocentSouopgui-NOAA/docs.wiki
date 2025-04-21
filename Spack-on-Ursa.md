@@ -12,6 +12,9 @@ YYYY_MM=2024_11
 LOGDIR=logs-${YYYY_MM}
 mkdir -p ${LOGDIR}
 ```
+# Important links
+[Problem with Open MPI optimization on X86_64](https://forums.developer.nvidia.com/t/howto-build-openmpi-with-nvhpc-24-1/283219)
+
 # Installing NVIDIA nvhpc
 ```shell
 spack -C configs.$host spec    nvhpc@24.11 +mpi  |& tee ${LOGDIR}/spack-spec-nvhpc@24.11+mpi.out-rr
