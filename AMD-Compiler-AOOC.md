@@ -24,3 +24,14 @@ module load aocc
 spack compiler find
 ```
 ![image](https://github.com/user-attachments/assets/890413f4-6526-4e16-9b20-caa3d9802b1f)
+
+## Installing openmpi
+```shell
+# Building Open MPI
+spack install openmpi@4.1.6 %aocc fabrics=cma,ucx
+```
+
+```shell
+spack -C configs.$host -e environments.rocky9/aocc-ompi-unify-true concretize --force |& tee ${LOGDIR}/aocc-ompi-unify-true
+spack -C configs.$host -e environments.rocky9/aocc-ompi-unify-true install |& tee ${LOGDIR}/aocc-ompi-unify-true.install
+```
