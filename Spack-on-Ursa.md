@@ -1,19 +1,30 @@
 
 On Ursa for testing:
-
+# After the first time.
 ```shell
 cd /home/$USER/SPACK_SRC/spack-rdhpcs
 source setup-spack.sh
-export INSTALL_TREE_ROOT=$HOME/SPACK_SRC/apps/spack-2024-11
+export INSTALL_TREE_ROOT=$HOME/SPACK_SRC/apps/spack-2024-12
 host=rocky9
 APPS_ROOT_DIR=/home/Innocent.Souopgui/SPACK_SRC/apps
 # Set YYYY_MM and LOGDIR for convenience
-YYYY_MM=2024_11
+YYYY_MM=2024_12
 LOGDIR=logs-${YYYY_MM}
 mkdir -p ${LOGDIR}
 ```
 # Important links
 [Problem with Open MPI optimization on X86_64](https://forums.developer.nvidia.com/t/howto-build-openmpi-with-nvhpc-24-1/283219)
+
+# First time
+Create a directory for holding everything spack related.  For production use this will be in the /apps tree, but for testing and experimentation purposes you will generally be creating this directory in your project space (in Lustre)
+
+For personal testing
+```shell
+mkdir ${PATH2SCRATCH}/{PROJECT_DIR_ROOT}/${USER}/spack_src
+```
+```
+mkdir /scratch4/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src
+```
 
 # Installing NVIDIA nvhpc
 ```shell
@@ -29,6 +40,28 @@ spack -C configs.$host module lmod refresh
 ## Uninstall nvhpc
 ```shell
 spack -C configs.$host uninstall -y  nvhpc
+```
+
+# First time configurations
+## Dowloading
+```shell
+git clone https://gitlab.rdhpcs.noaa.gov/rdhpcs-applications/spack-rdhpcs.git
+git clone -c feature.manyFiles=true https://github.com/spack/spack.git spack-develop
+```
+## Checkout the correct
+```shell
+cd spack-develop
+git log | head -3 |& tee spack-git-log-head-`date +%F`.save
+git checkout fdfb4e98933df |& tee spack-git-checkout-`date +%F`.save
+```
+
+
+```shell
+spack external find
+spack external find slurm    # To find Slurm
+
+spack compiler find    # This should find system gcc
+spack compiler list    # This should list system gcc
 ```
 
 # Installing the default stack, mainly for Ursa
