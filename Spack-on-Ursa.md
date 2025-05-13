@@ -96,6 +96,29 @@ spack -C configs.$host -e environments.$host/default-path install |& tee ${LOGDI
   ```
 </details>
 
+# Install the intel compiler
+# Install the intel compiler 2024.2.1
+```shell
+spack -C configs.$host spec intel-oneapi-compilers@2024.2.1 %gcc@11.4.1  |& tee ${LOGDIR}/intel-oneapi-compilers-2024.2.1.spec
+spack -C configs.$host install intel-oneapi-compilers@2024.2.1 %gcc@11.4.1  |& tee ${LOGDIR}/intel-oneapi-compilers-2024.2.1.install
+```
+
+## Add the newly installed compiler
+```shell
+spack compiler add `spack -C configs.$host location -i intel-oneapi-compilers`/compiler/latest/bin
+```
+
+# Install the intel compiler 2025.1.1
+```shell
+spack -C configs.$host spec intel-oneapi-compilers@2025.1.1 %gcc@11.4.1  |& tee ${LOGDIR}/intel-oneapi-compilers-2025.1.1.spec
+spack -C configs.$host install intel-oneapi-compilers@2025.1.1 %gcc@11.4.1  |& tee ${LOGDIR}/intel-oneapi-compilers-2025.1.1.install
+```
+
+## Add the newly installed compiler
+```shell
+spack compiler add `spack -C configs.$host location -i intel-oneapi-compilers`/compiler/latest/bin
+```
+
 # The GNU stack
 ```shell
 spack -C configs.$host -e environments.$host/core-impi concretize --force |& tee ${LOGDIR}/core-impi.concretize
