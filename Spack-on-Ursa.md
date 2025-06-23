@@ -21,9 +21,11 @@ Create a directory for holding everything spack related.  For production use thi
 For personal testing
 ```shell
 mkdir ${PATH2SCRATCH}/{PROJECT_DIR_ROOT}/${USER}/spack_src
+ln -s ${PATH2SCRATCH}/{PROJECT_DIR_ROOT}/${USER}/spack_src ~/SPACK_SRC
 ```
 ```
 mkdir /scratch4/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src
+ln -s /scratch4/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src  ~/SPACK_SRC
 ```
 
 # Installing NVIDIA nvhpc
@@ -43,8 +45,34 @@ spack -C configs.$host uninstall -y  nvhpc
 ```
 
 # First time configurations
-## Dowloading
+## Create scratch directory and link it to the home directory
+
+For personal testing
 ```shell
+mkdir ${PATH2SCRATCH}/{PROJECT_DIR_ROOT}/${USER}/spack_src
+ln -s ${PATH2SCRATCH}/{PROJECT_DIR_ROOT}/${USER}/spack_src ~/SPACK_SRC
+```
+On Ursa
+```shell
+mkdir /scratch4/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src
+ln -s /scratch4/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src  ~/SPACK_SRC
+```
+On OSO
+```shell
+mkdir /tds_scratch2/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src
+ln -s /tds_scratch2/SYSADMIN/nesccmgmt/Innocent.Souopgui/spack_src  ~/SPACK_SRC
+```
+## Create cache and link it to existing cash for speed (On Ursa)
+```shell
+cd ~/SPACK_SRC
+mkdir spack-cache
+ln -s /home/Raghu.Reddy/SPACK_SRC/spack-cache/spack-source-cache spack-cache/spack-source-cache
+ln -s /home/Raghu.Reddy/SPACK_SRC/spack-cache/spack-build-cache spack-cache/spack-build-cache
+```
+
+## Downloading
+```shell
+cd ~/SPACK_SRC
 git clone https://gitlab.rdhpcs.noaa.gov/rdhpcs-applications/spack-rdhpcs.git
 git clone -c feature.manyFiles=true https://github.com/spack/spack.git spack-develop
 ```
